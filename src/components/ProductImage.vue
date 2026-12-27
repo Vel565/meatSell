@@ -18,9 +18,9 @@ const icon = computed(() => props.product.icon && icons[props.product.icon])
 </script>
 
 <template>
-  <img v-if="product.photo" :src="photoUrl(product.photo)" :alt="alt" class="object-cover" :style="{ objectPosition: photos[product.photo] }">
+  <img v-if="product.photo" v-soft-load :src="photoUrl(product.photo)" :alt="alt" class="object-cover" :style="{ objectPosition: photos[product.photo] }">
   <span v-else-if="icon" class="grid place-items-center bg-linear-to-b from-smoke-deep to-smoke text-salt" :role="alt ? 'img' : undefined" :aria-label="alt || undefined" :aria-hidden="alt ? undefined : true">
     <component :is="icon" class="size-2/5" stroke-width="1.5" />
   </span>
-  <img v-else :src="pictureOf(product.id)" :alt="alt" class="object-cover">
+  <img v-else v-soft-load :src="pictureOf(product.id)" :alt="alt" class="object-cover">
 </template>

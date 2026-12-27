@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import meats  # noqa: E402
+import deli  # noqa: E402,F401
 
 args = sys.argv[sys.argv.index('--') + 1:]
 out = os.path.abspath(args[0])

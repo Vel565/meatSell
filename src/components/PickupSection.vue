@@ -24,7 +24,7 @@ const ways = [
   <section id="pickup" class="bg-smoke">
     <div class="wrap grid gap-x-16 gap-y-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:py-24">
       <div>
-        <h2 class="title">Как забрать</h2>
+        <h2 v-reveal class="title">Как забрать</h2>
         <ul class="mt-8 grid gap-8">
           <li v-for="w in ways" :key="w.title" v-reveal class="flex gap-5">
             <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink text-white"><component :is="w.icon" class="size-7" aria-hidden="true" /></span>
@@ -34,7 +34,7 @@ const ways = [
             </div>
           </li>
         </ul>
-        <div class="mt-10 grid gap-3 text-lg font-semibold">
+        <div v-reveal class="mt-10 grid gap-3 text-lg font-semibold">
           <p class="flex items-start gap-3">
             <MapPin class="mt-0.5 size-6 shrink-0" aria-hidden="true" />
             <a v-if="contacts.mapUrl" :href="contacts.mapUrl" target="_blank" rel="noopener" class="underline underline-offset-4">{{ place }}</a>

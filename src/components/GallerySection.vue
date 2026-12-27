@@ -9,7 +9,7 @@ const tiles = photoNames.map((name) => ({ src: photoUrl(name), position: photos[
 
 <template>
   <section class="relative isolate flex min-h-[43rem] flex-col justify-end overflow-hidden bg-ink text-white lg:min-h-[46rem] lg:justify-center">
-    <DriftWall :tiles="tiles" class="absolute inset-0 -z-20" />
+    <DriftWall v-reveal.fade :tiles="tiles" class="absolute inset-0 -z-20" />
     <div class="shade pointer-events-none absolute inset-0 -z-10" />
     <!-- Курсор проходит сквозь текст к стене, нажимаются только кнопки -->
     <div class="wrap pointer-events-none py-12 lg:py-24">

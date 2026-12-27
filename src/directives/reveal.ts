@@ -1,18 +1,32 @@
 import type { Directive } from 'vue'
 
 /**
- * v-reveal: элемент мягко появляется, когда впервые попадает на экран.
- * Элементы, показавшиеся одновременно, появляются по очереди (лесенкой).
- * Значение — необязательная задержка в мс перед началом.
+ * v-reveal: блок плавно всплывает, когда впервые заходит на экран.
+ * Блоки, показавшиеся одновременно, появляются по очереди (лесенкой).
+ * v-reveal.fade — только проявление, без подъёма: для фонов на всю секцию.
+ * Состояние хранится в data-reveal, а не в классе: класс Vue затёр бы при обновлении :class.
  * При «уменьшить движение» в системе ничего не делает.
  */
-const STEP = 45
-const MAX_STEPS = 8
+const STEP = 90
+const MAX_STEPS = 6
 
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 let observer: IntersectionObserver | null = null
-const extraDelay = new WeakMap<Element, number>()
+
+function show(el: HTMLElement, delay: number) {
+  el.style.setProperty('--reveal-delay', `${delay}ms`)
+  el.dataset.reveal = 'in'
+  // После анимации всё снимаем, чтобы она не мешала hover-эффектам
+  const onEnd = (e: AnimationEvent) => {
+    // Событие всплывает и от анимаций внутри блока
+    if (e.target !== el) return
+    el.removeEventListener('animationend', onEnd)
+    delete el.dataset.reveal
+    el.style.removeProperty('--reveal-delay')
+  }
+  el.addEventListener('animationend', onEnd)
+}
 
 function getObserver() {
   observer ??= new IntersectionObserver(
@@ -22,30 +36,23 @@ function getObserver() {
         if (!entry.isIntersecting) continue
         const el = entry.target as HTMLElement
         observer!.unobserve(el)
-        const delay = (extraDelay.get(el) ?? 0) + Math.min(n++, MAX_STEPS) * STEP
-        el.style.animationDelay = `${delay}ms`
-        el.classList.add('reveal-in')
-        // После анимации снимаем классы: иначе fill-mode держит transform и ломает hover-эффекты
-        el.addEventListener(
-          'animationend',
-          () => {
-            el.classList.remove('reveal-pending', 'reveal-in')
-            el.style.animationDelay = ''
-          },
-          { once: true }
-        )
+        // Блок проскочили (переход по ссылке в меню) — он уже выше экрана, показываем сразу
+        if (entry.boundingClientRect.bottom <= 0) delete el.dataset.reveal
+        else show(el, Math.min(n++, MAX_STEPS) * STEP)
       }
     },
-    { rootMargin: '0px 0px 120px 0px' }
+    // Снизу ждём, пока блок зайдёт на экран на 80px, иначе анимация пройдёт незаметно.
+    // Сверху запас, чтобы сработали и проскоченные блоки
+    { rootMargin: '100000px 0px -80px 0px' }
   )
   return observer
 }
 
-export const vReveal: Directive<HTMLElement, number | undefined> = {
-  mounted(el, { value }) {
-    if (reduced() || typeof IntersectionObserver === 'undefined') return
-    if (value) extraDelay.set(el, value)
-    el.classList.add('reveal-pending')
+export const vReveal: Directive<HTMLElement, undefined, 'fade'> = {
+  mounted(el, { modifiers }) {
+    if (reducedMotion() || typeof IntersectionObserver === 'undefined') return
+    if (modifiers.fade) el.dataset.revealFade = ''
+    el.dataset.reveal = 'wait'
     getObserver().observe(el)
   },
   beforeUnmount(el) {

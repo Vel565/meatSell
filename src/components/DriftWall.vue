@@ -141,7 +141,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
           :data-tile="`${c}-${r}`"
           :style="{ height: `${unit - GAP}px`, margin: `${GAP / 2}px` }"
         >
-          <img :src="tile.src" alt="" loading="lazy" decoding="async" draggable="false" class="size-full object-cover select-none" :style="{ objectPosition: tile.position }">
+          <img v-soft-load :src="tile.src" alt="" loading="lazy" decoding="async" draggable="false" class="size-full object-cover select-none" :style="{ objectPosition: tile.position }">
         </div>
       </div>
     </div>

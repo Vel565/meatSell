@@ -1,16 +1,51 @@
 /* Анимации сайта. При системной настройке «уменьшить движение» всё отключается в конце файла. */
 
 /* ---------- Появление блоков (директива v-reveal) ---------- */
-.reveal-pending {
+[data-reveal='wait'] {
   opacity: 0;
 }
-.reveal-in {
-  animation: reveal-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+[data-reveal='in'] {
+  --reveal: 1s cubic-bezier(0.25, 0.6, 0.3, 1) var(--reveal-delay, 0ms) both;
+  animation: reveal-up var(--reveal);
+}
+[data-reveal='in'][data-reveal-fade] {
+  animation: fade-in 1.6s ease-in-out both;
 }
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    translate: 0 36px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Снимки: проявляются после загрузки (v-soft-load), в карточке ещё и «оседают» ---------- */
+[data-load='wait'] {
+  opacity: 0;
+}
+[data-load='in'] {
+  animation: soft-load 0.8s ease-out both;
+}
+[data-reveal='in'] .photo {
+  animation: photo-settle var(--reveal);
+}
+[data-reveal='in'] .photo[data-load='in'] {
+  animation:
+    photo-settle var(--reveal),
+    soft-load 0.8s ease-out both;
+}
+@keyframes soft-load {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes photo-settle {
+  from {
+    scale: 1.1;
   }
 }
 
@@ -122,5 +157,10 @@
   *::backdrop {
     animation: none !important;
     transition: none !important;
+  }
+  /* Настройку включили, когда страница уже открыта */
+  [data-reveal],
+  [data-load] {
+    opacity: 1 !important;
   }
 }

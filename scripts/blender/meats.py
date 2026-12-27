@@ -298,8 +298,21 @@ def with_fat(c, par, h, mask, q, seed):
 
 
 def chicken_section(y, z, R, seed=0):
+    """Куриный рулет: в спирали курага и чернослив"""
     c, par, h = roll_section(y, z, R, seed, meat=[(0, '#cf9468'), (0.45, '#eec39a'), (1, '#fbe3c6')], fat=[(0, '#b9692c'), (0.5, '#dc9a55'), (1, '#f0c386')], turns=2.1)
-    return c, par, h
+    q = np.stack([y, z, np.full_like(y, seed * 3.1)], -1)
+    rr = np.hypot(y, z) / np.maximum(R, 1e-6)
+    ph = rr * 2.1 - np.arctan2(z, y) / TAU + (fbm(q, 3, 2, seed + 3) - 0.5) * 0.5
+    near = 1 - step(0.16, 0.30, np.abs(ph - np.round(ph)))
+    k = np.stack([y + (fbm(q, 9, 2, seed + 1) - 0.5) * 0.07, z + (fbm(q, 9, 2, seed + 2) - 0.5) * 0.07], -1)
+    d, _, ident = cells(k * 6.5, seed + 31)
+    bit = (1 - step(0.27, 0.36, d / (0.6 + 0.6 * ident))) * step(0.42, 0.46, ident) * near * (1 - step(0.80, 0.88, rr))
+    fruit = np.where((ident > 0.72)[..., None], ramp(fbm(q, 16, 3, seed + 5), [(0, '#241018'), (1, '#5d2c33')]), ramp(fbm(q, 16, 3, seed + 5), [(0, '#c4560f'), (1, '#f59a35')]))
+    c = mix(c, fruit, bit)
+    par = par.copy()
+    par[..., 0] -= 0.14 * bit
+    par[..., 2] += 0.5 * bit
+    return c, par, h + 0.006 * bit
 
 
 def lean_section(y, z, R, seed=0):
@@ -351,9 +364,9 @@ def sausage(name, path, R, seed=0, cut=None, stops=CASING, wrinkle=1.0, m=420, t
     e = 0.34 * tip * R / 0.24
     a = np.sqrt(np.clip(1 - np.clip(1 - s / e, 0, 1) ** 2.2, 0, 1))
     b = np.ones(n) if cut else np.sqrt(np.clip(1 - np.clip(1 - (L - s) / e, 0, 1) ** 2.2, 0, 1))
-    end = np.maximum(a * b, 0.13 if not cut else 0.0)
+    end = np.maximum(a * b, 0.012 if not cut else 0.0)
     if cut:
-        end = np.maximum(a, 0.13)
+        end = np.maximum(a, 0.012)
     q = np.stack([np.cos(TT), np.sin(TT), S * 1.2], -1)
     rad = R * end[:, None] * (1 + (fbm(q, 1.1, 3, seed) - 0.5) * 0.11)
     P = path[:, None] + rad[..., None] * (np.cos(T)[None, :, None] * u[:, None] + np.sin(T)[None, :, None] * v[:, None])
@@ -936,7 +949,7 @@ def shot(name, w=1200, h=900, samples=256):
         camera((0.33, -4.3, 5.9), (0.26, 0.1, 0.1), lens=77, focus=(0.3, 0, 0.2), fstop=5.6)
         return sc
     if name == 'korejka':
-        camera((0.6, -6.2, 4.0), (0.26, 0.02, 0.27), lens=84, focus=(0.35, -0.2, 0.4), fstop=5.0)
+        camera((0.68, -6.2, 4.0), (0.35, 0.02, 0.25), lens=79, focus=(0.35, -0.2, 0.4), fstop=5.0)
         return sc
     camera((0.75, -6.4, 3.7), (0.42, 0.0, 0.34), lens=70, focus=(0.35, -0.2, 0.5), fstop=4.0)
     return sc

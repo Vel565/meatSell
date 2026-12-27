@@ -19,7 +19,7 @@ const picked = computed(() => cart.kgOf(props.product.id) > 0)
         :product="product"
         :alt="product.name"
         loading="lazy"
-        class="absolute inset-0 size-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+        class="photo absolute inset-0 size-full transition-transform duration-500 ease-out group-hover:scale-[1.04]"
       />
       <ProductBadge :product="product" class="absolute inset-x-3 top-3" />
     </div>
