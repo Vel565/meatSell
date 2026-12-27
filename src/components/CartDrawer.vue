@@ -31,6 +31,8 @@ const text = computed(() =>
     ? questionText(cart.question, name.value)
     : orderText({
         items: Object.fromEntries(cart.lines.map((l) => [l.product.id, l.kg])),
+        total: cart.total,
+        partial: cart.partial,
         name: name.value,
         day: days.value.find((d) => d.key === dayKey.value)?.text ?? '',
         delivery: delivery.value,
