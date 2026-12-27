@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import './styles/motion.css';
+
+/*
+  Палитра: сизый дым и соль — фон, свежий спил ольхи — акцент, золото — корочка.
+  @theme inline превращает переменные в утилиты: bg-smoke, text-ink, bg-alder…
+*/
+@theme inline {
+  --color-smoke: var(--smoke);
+  --color-smoke-deep: var(--smoke-deep);
+  --color-smoke-light: var(--smoke-light);
+  --color-salt: var(--salt);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-alder: var(--alder);
+  --color-alder-hover: var(--alder-hover);
+  --color-gold: var(--gold);
+
+  --font-display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --font-sans: 'Golos Text Variable', 'Segoe UI', sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --smoke: #a3b5bf;
+  --smoke-deep: #7b919e;
+  --smoke-light: #cfdae0;
+  --salt: #f1f5f7;
+  --ink: #14232b;
+  --ink-soft: #3b505b;
+  --alder: #bf4517;
+  --alder-hover: #a33810;
+  --gold: #efb65c;
+}
+
+/* Низкий экран ноутбука */
+@custom-variant short (@media (max-height: 780px));
+
+@utility wrap {
+  @apply mx-auto w-full max-w-[1280px] px-4 sm:px-8;
+}
+@utility title {
+  @apply font-display text-[clamp(1.9rem,4.4vw,3.25rem)] leading-[1.08] text-balance;
+}
+@utility btn {
+  @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition-[background-color,transform,color] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-alder text-white hover:bg-alder-hover;
+}
+@utility btn-ink {
+  @apply btn bg-ink text-white hover:bg-ink-soft;
+}
+@utility input-base {
+  @apply min-h-12 w-full rounded-xl border border-smoke-deep bg-white px-4 py-3 text-base text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/20;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+}
+body {
+  @apply bg-salt font-sans text-base text-ink antialiased;
+  margin: 0;
+  min-width: 320px;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
