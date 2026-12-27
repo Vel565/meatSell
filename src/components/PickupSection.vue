@@ -11,6 +11,9 @@ const cart = useCartStore()
 const now = useNow({ interval: 60_000 })
 const days = computed(() => nextSaleDays(now.value).map((d) => ({ key: dateKey(d), text: formatDay(d), today: dateKey(d) === dateKey(now.value) })))
 
+/** Пока точного адреса нет, честно говорим, когда его узнают */
+const place = contacts.address ? `${contacts.city}, ${contacts.address}` : `${contacts.city}. Точный адрес пришлём в ответ на заказ`
+
 const ways = [
   { icon: ShoppingBag, title: 'Самовывоз', text: 'Приезжайте в день продажи, заказ будет собран.' },
   { icon: Bike, title: 'Ваш курьер', text: 'Закажите курьера в удобной службе и отправьте к нам, мы передадим пакет.' }
@@ -31,11 +34,11 @@ const ways = [
             </div>
           </li>
         </ul>
-        <div v-if="contacts.address || contacts.phone" class="mt-10 grid gap-3 text-lg font-semibold">
-          <p v-if="contacts.address" class="flex items-start gap-3">
+        <div class="mt-10 grid gap-3 text-lg font-semibold">
+          <p class="flex items-start gap-3">
             <MapPin class="mt-0.5 size-6 shrink-0" aria-hidden="true" />
-            <a v-if="contacts.mapUrl" :href="contacts.mapUrl" target="_blank" rel="noopener" class="underline underline-offset-4">{{ contacts.address }}</a>
-            <span v-else>{{ contacts.address }}</span>
+            <a v-if="contacts.mapUrl" :href="contacts.mapUrl" target="_blank" rel="noopener" class="underline underline-offset-4">{{ place }}</a>
+            <span v-else>{{ place }}</span>
           </p>
           <p v-if="contacts.phone" class="flex items-center gap-3">
             <Phone class="size-6 shrink-0" aria-hidden="true" />

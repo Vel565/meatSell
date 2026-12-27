@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useNow } from '@vueuse/core'
 import SmokeCanvas from '@/components/SmokeCanvas.vue'
 import { useSwing } from '@/composables/useSwing'
+import { contacts } from '@/data/contacts'
 import { pictureOf } from '@/data/products'
 import { statusOf } from '@/utils/schedule'
 
@@ -26,7 +27,7 @@ const items: Hanging[] = [
   { id: 'forel', ratio: 340 / 1080, x: [95, 96], w: [0.18, 0.19], drop: [2, 0], twine: 5.1, pace: 1.8, back: true },
   { id: 'kolbasa', ratio: 520 / 720, x: [77, 74], w: [0.34, 0.37], drop: [0, 0], twine: 3, pace: 1.75 },
   { id: 'rulet', ratio: 360 / 860, x: [61, 17], w: [0.32, 0.31], drop: [6, 4], twine: 4.1, pace: 1.5 },
-  { id: 'rulka', ratio: 440 / 800, x: [89, 52], w: [0.36, 0.35], drop: [22, 22], twine: 3.9, pace: 1.35 }
+  { id: 'rulka', ratio: 440 / 800, x: [89, 52], w: [0.36, 0.35], drop: [22, 17], twine: 3.9, pace: 1.35 }
 ]
 
 const scene = ref<HTMLElement | null>(null)
@@ -82,9 +83,9 @@ const place = (i: Hanging) => ({
           Копчёное мясо и рыба на ольховой щепе
         </h1>
         <p class="mt-4 max-w-[34ch] text-lg leading-snug lg:text-xl">
-          Всю неделю солим и коптим, с пятницы по воскресенье продаём.
+          Коптим в {{ contacts.city }} всю неделю, продаём с пятницы по воскресенье.
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
+        <div class="max-[374px]:[&_.btn]:px-4 max-[374px]:[&_.btn-primary]:px-4 mt-6 flex flex-wrap gap-3">
           <a href="#catalog" class="btn-primary">Собрать заказ</a>
           <a href="#week" class="btn bg-salt/80 hover:bg-salt">Как мы коптим</a>
         </div>
@@ -113,7 +114,7 @@ const place = (i: Hanging) => ({
 }
 @media (max-width: 1023px) {
   .scene {
-    --scene: min(100svh, 175vw, 52rem);
+    --scene: min(100svh, 168vw, 52rem);
     height: 72%;
   }
   .hanging {

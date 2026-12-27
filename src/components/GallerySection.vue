@@ -16,11 +16,11 @@ const tiles = photoNames.map((name) => ({ src: photoUrl(name), position: photos[
       <div class="lg:max-w-[30rem]">
         <h2 v-reveal class="title">Вот что получается к выходным</h2>
         <p v-reveal class="mt-4 max-w-[38ch] text-lg leading-snug lg:text-xl">
-          На фото наша продукция. Что из этого есть на ближайшие выходные, подскажем в ответ на заказ.
+          На фото наша продукция. Что из этого есть на ближайшие выходные, подскажем в ответ на сообщение.
         </p>
         <div v-reveal class="mt-7 flex flex-wrap gap-3">
           <a href="#catalog" class="btn-primary pointer-events-auto">Собрать заказ</a>
-          <button class="btn pointer-events-auto bg-white text-ink hover:bg-smoke-light" @click="cart.open('comment')">Спросить о наличии</button>
+          <button class="btn pointer-events-auto bg-white text-ink hover:bg-smoke-light" @click="cart.ask('Что есть в наличии на ближайшие выходные?')">Спросить о наличии</button>
         </div>
       </div>
     </div>

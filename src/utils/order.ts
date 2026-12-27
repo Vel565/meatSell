@@ -1,5 +1,5 @@
 import { contacts } from '@/data/contacts'
-import { currency, productOf } from '@/data/products'
+import { currency, productOf, type Product } from '@/data/products'
 
 export type Delivery = 'pickup' | 'courier'
 
@@ -11,15 +11,18 @@ export interface OrderDraft {
   comment: string
 }
 
-export const formatKg = (n: number) => `${n.toLocaleString('ru-RU')} кг`
-export const formatPrice = (n: number) => `${Math.round(n).toLocaleString('ru-RU')} ${currency}`
+/** «1,5 кг» или «2 шт.» */
+export const formatAmount = (n: number, unit?: Product['unit']) => `${n.toLocaleString('ru-RU')} ${unit ? 'шт.' : 'кг'}`
+export const formatPrice = (n: number) => `${Math.round(n).toLocaleString('ru-RU')}\u00a0${currency}`
 
 /** Текст заказа, который покупатель отправляет в мессенджер */
 export function orderText({ items, name, day, delivery, comment }: OrderDraft): string {
-  const lines = Object.entries(items).map(([id, kg]) => `• ${productOf(id)?.name ?? id}: ${formatKg(kg)}`)
+  const lines = Object.entries(items).map(([id, n]) => {
+    const product = productOf(id)
+    return `• ${product?.name ?? id}: ${formatAmount(n, product?.unit)}`
+  })
   return [
-    'Здравствуйте! Хочу заказать:',
-    ...lines,
+    ...(lines.length ? ['Здравствуйте! Хочу заказать:', ...lines] : ['Здравствуйте! Хочу сделать заказ.']),
     '',
     `Когда: ${day}`,
     delivery === 'pickup' ? 'Заберу самостоятельно' : 'Пришлю курьера',
@@ -27,6 +30,10 @@ export function orderText({ items, name, day, delivery, comment }: OrderDraft): 
     ...(comment.trim() ? [`Комментарий: ${comment.trim()}`] : [])
   ].join('\n')
 }
+
+/** Вопрос без заказа: о наличии или о том, чего нет в списке */
+export const questionText = (question: string, name: string) =>
+  [`Здравствуйте! ${question.trim()}`, ...(name.trim() ? ['', `Имя: ${name.trim()}`] : [])].join('\n')
 
 export const whatsappUrl = (text: string) =>
   `https://wa.me/${contacts.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`

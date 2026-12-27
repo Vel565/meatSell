@@ -15,7 +15,7 @@ const year = new Date().getFullYear()
       </div>
       <div class="grid gap-1 text-smoke-light">
         <a v-if="contacts.phone" :href="phoneUrl()" class="font-semibold text-white">{{ contacts.phone }}</a>
-        <span v-if="contacts.address">{{ contacts.address }}</span>
+        <span>{{ [contacts.city, contacts.address].filter(Boolean).join(', ') }}</span>
         <span>© {{ year }} «Дымок»</span>
       </div>
     </div>

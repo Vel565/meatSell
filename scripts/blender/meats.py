@@ -15,6 +15,20 @@ def group(name, obs, loc=(0, 0, 0), rot=(0, 0, 0)):
     return e
 
 
+def settle(e, gap=0.0):
+    """Опустить группу на стол: нижняя точка на высоте gap"""
+    bpy.context.view_layer.update()
+    low = 9.0
+    for o in e.children:
+        if o.type == 'MESH':
+            co = np.empty(len(o.data.vertices) * 3, dtype=np.float32)
+            o.data.vertices.foreach_get('co', co)
+            mw = np.array(o.matrix_world)
+            low = min(low, float((co.reshape(-1, 3) @ mw[2, :3] + mw[2, 3]).min()))
+    e.location.z += gap - low
+    return e
+
+
 # ---------- Корочка ----------
 SMOKED = [(0.0, '#3d1206'), (0.25, '#7a2b0c'), (0.5, '#ad4f14'), (0.75, '#d07d22'), (1.0, '#e8ab4a')]
 
@@ -106,7 +120,7 @@ def oval(a, b, p=2.6):
     return lambda t: (np.abs(np.cos(t) / a) ** p + np.abs(np.sin(t) / b) ** p) ** (-1 / p)
 
 
-def loaf(name, L, R, section, seed=0, ties=(), n=640, m=760, front=260, stops=SMOKED, shift=0.0, back=0.42, squash=1.0, shape=None, tie=0.105, rough=1.0, gloss=1.0, net=None, profile=None):
+def loaf(name, L, R, section, seed=0, ties=(), n=640, m=760, front=260, stops=SMOKED, shift=0.0, back=0.42, squash=1.0, shape=None, tie=0.105, rough=1.0, gloss=1.0, net=None, profile=None, bump=None, skin=None):
     """Кусок от скруглённого зада (x=0) до ровного среза (x=L)"""
     th = np.linspace(0, TAU, m, endpoint=False)
     x = np.linspace(0, L, n)
@@ -128,11 +142,16 @@ def loaf(name, L, R, section, seed=0, ties=(), n=640, m=760, front=260, stops=SM
     puck = np.exp(-np.abs((X[..., None] - np.array(ties)[None, None]) / 0.16) ** 2).sum(-1) if len(ties) else 0
     pleat = noise(np.stack([T * 9, X * 1.5, np.full_like(X, seed)], -1)) - 0.5
     disp = (fbm(P, 9, 4, seed + 2) - 0.5) * 0.026 - step(0.82, 1.0, wr) * 0.022 + pleat * puck * 0.045 + (fbm(P, 34, 3, seed + 4) - 0.5) * 0.012
+    if bump:
+        disp = disp * 1.0 + bump(X, P) / max(rough, 1e-3)
     fade = step(0, 0.05, L - X) * step(0, 0.03, X) * step(0, 0.35 * R, rad)
     P = P + N * (disp * fade * rough)[..., None]
-    c, par = crust(P, seed, stops, shift)
+    if skin:
+        c, par = skin(X, P, L, pinch)
+    else:
+        c, par = crust(P, seed, stops, shift)
+        c = mix(c, lin('#3a1206'), np.clip(pinch * 0.55 + step(0.86, 1.0, wr) * 0.5, 0, 0.75))
     par[..., 2] *= gloss
-    c = mix(c, lin('#3a1206'), np.clip(pinch * 0.55 + step(0.86, 1.0, wr) * 0.5, 0, 0.75))
     # Срез: сходится от края к центру
     k = np.linspace(1, 0, front)[1:, None]
     ey, ez = P[-1, :, 1][None], P[-1, :, 2][None]
@@ -281,26 +300,6 @@ def with_fat(c, par, h, mask, q, seed):
 def chicken_section(y, z, R, seed=0):
     c, par, h = roll_section(y, z, R, seed, meat=[(0, '#cf9468'), (0.45, '#eec39a'), (1, '#fbe3c6')], fat=[(0, '#b9692c'), (0.5, '#dc9a55'), (1, '#f0c386')], turns=2.1)
     return c, par, h
-
-
-def loin_section(y, z, R, seed=0):
-    """Корейка: плотное мясо, сверху слой сала с мясной прослойкой"""
-    q, c, par, h, grain = flesh(y, z, seed, [(0, '#a8452f'), (0.45, '#cf7558'), (1, '#edae8d')])
-    c = mix(c, lin('#f2cfa8'), grain * step(0.55, 0.72, fbm(q, 4, 3, seed + 12)) * 0.5)
-    w = (fbm(q, 2.4, 3, seed + 5) - 0.5) * 0.2 + (fbm(q, 15, 2, seed + 6) - 0.5) * 0.03
-    v = z + w
-    fat = step(0.10, 0.135, v) * (1 - step(0.245, 0.27, v)) + step(0.335, 0.365, v)
-    # Клин жира между мышцами
-    seam = 1 - step(0.008, 0.03, np.abs(z + 0.16 + 0.35 * y + w * 0.9))
-    fat = np.clip(fat + seam * step(-0.1, 0.2, y) * 0.9, 0, 1)
-    c, par, h = with_fat(c, par, h, fat, q, seed)
-    # Ребро в разрезе у нижнего края
-    d = np.hypot((y + 0.3 - 0.25 * (z + 0.3)) / 0.17, (z + 0.36) / 0.062) + (fbm(q, 12, 2, 5) - 0.5) * 0.2
-    c = mix(c, lin('#8c3a2c'), 1 - step(1.0, 1.25, d))
-    c = mix(c, ramp(fbm(q, 40, 2, 5), [(0, '#c99f70'), (1, '#efd9b4')]), 1 - step(0.85, 1.05, d))
-    c = mix(c, lin('#a5523c'), (1 - step(0.25, 0.75, d)) * 0.6)
-    rr = np.hypot(y, z) / np.maximum(R, 1e-6)
-    return rim(c, q, rr, '#b0452a', '#6e2a0c', 0.035), par, h
 
 
 def lean_section(y, z, R, seed=0):
@@ -593,7 +592,12 @@ def rulet_kuriny():
 
 
 def korejka():
-    plate('korejka', 1.9, 0.56, loin_section, 6, slices=3, start=0.8, shape=oval(1.18, 0.92, 3.2), stops=AMBER, back=0.3, rough=0.8)
+    """Каре лежит шкуркой вверх, перед ним котлеты на косточке"""
+    obs, _, _ = rack('smoked', 1.24)
+    settle(group('rack', obs, loc=(-0.72, 0.72, 0.4), rot=(math.radians(-62), 0, math.radians(-42))), -0.01)
+    for i in range(3):
+        ob, P, x = loaf(f'chop{i}', 0.15, 0.94, chop_section('smoked'), seed=6 + i * 0.03, shape=chop_shape(), back=0.02, rough=0.3, m=900, n=60, front=300, skin=rack_skin('smoked', 6 + i))
+        settle(group(f'chop{i}', [ob], loc=(0.62 + i * 0.36, -0.42 - i * 0.13, 0.2), rot=(math.radians(-58 + i * 4), math.radians(-74 + i * 3), math.radians(-60 + i * 5))), -0.005 + i * 0.012)
 
 
 def karbonat():
@@ -610,7 +614,6 @@ def govyadina():
 
 # ---------- Подвешенные ----------
 PINK = dict(meat=[(0, '#a24a42'), (0.45, '#c97a6e'), (1, '#e8b0a2')], fat=[(0, '#e2bd98'), (0.5, '#f0d9bd'), (1, '#fbeedb')])
-RAW = [(0, '#c9705c'), (0.35, '#e09b84'), (0.65, '#efc0a8'), (1, '#f8dfcd')]
 DOWN = (0, math.radians(90), 0)
 
 
@@ -686,28 +689,7 @@ def h_kolbaski():
     return 1.24, -0.02, 4
 
 
-def rib_section(raw):
-    """Торец корейки: шкурка и сало спереди, мясо, рёбра сзади"""
-    def f(y, z, R, seed=0):
-        stops = [(0, '#a83a35'), (0.45, '#cc6a60'), (1, '#eaa79a')] if raw else [(0, '#a8452f'), (0.45, '#cf7558'), (1, '#edae8d')]
-        q, c, par, h, grain = flesh(y, z, seed, stops, 1.0, 2)
-        w = (fbm(q, 2.4, 3, seed + 5) - 0.5) * 0.22 + (fbm(q, 15, 2, seed + 6) - 0.5) * 0.03
-        v = -y + w
-        fat = step(0.175, 0.2, v) + step(0.03, 0.055, v) * (1 - step(0.095, 0.12, v))
-        fat = np.clip(fat + grain * step(0.55, 0.72, fbm(q, 4, 3, seed + 12)) * 0.4, 0, 1)
-        c, par, h = with_fat(c, par, h, fat, q, seed)
-        for k in range(4):
-            d = np.hypot((y - 0.19) / 0.072, (z - (-0.6 + k * 0.4)) / 0.115) + (fbm(q, 12, 2, k) - 0.5) * 0.15
-            c = mix(c, lin('#8c3a2c'), 1 - step(1.05, 1.2, d))
-            c = mix(c, ramp(fbm(q, 40, 2, k), [(0, '#c99f70'), (1, '#efd9b4')]), 1 - step(0.85, 1.05, d))
-            c = mix(c, lin('#a5523c'), (1 - step(0.3, 0.8, d)) * 0.7)
-            h = h + 0.005 * (1 - step(0.9, 1.05, d))
-        rr = np.hypot(y, z) / np.maximum(R, 1e-6)
-        return (c if raw else rim(c, q, rr, '#b0452a', '#6e2a0c', 0.02, 0.86)), par, h
-    return f
-
-
-def salt(P, seed=0, count=900):
+def salt(P, seed=0, count=2600):
     """Крупная соль на шкурке"""
     rng = np.random.default_rng(seed)
     n, m = P.shape[:2]
@@ -719,34 +701,193 @@ def salt(P, seed=0, count=900):
         i, j = rng.integers(40, n - 6), rng.integers(0, m)
         a = rng.normal(size=(3, 3))
         rot, _ = np.linalg.qr(a)
-        V.append(P[i, j] + N[i, j] * 0.006 + (cube * rng.uniform(0.006, 0.016, 3)) @ rot.T)
+        V.append(P[i, j] + N[i, j] * 0.006 + (cube * rng.uniform(0.004, 0.0105, 3)) @ rot.T)
         F.append(fc + 8 * k)
     return mesh('salt', np.concatenate(V), np.concatenate(F), lin('#fffaf2'), [0.3, 0.0, 0.3], smooth=False)
 
 
-def korejka_hang(raw):
-    ob, P, x = loaf('h', 1.3, 0.93, rib_section(raw), seed=6, shape=oval(0.39, 0.96, 4.2), stops=RAW if raw else SMOKED, shift=0.0 if raw else 0.08, back=0.16, rough=0.75, gloss=0.4 if raw else 1.0, m=1100)
-    if raw:
-        c = np.empty(len(ob.data.vertices) * 4, dtype=np.float32)
-        at = ob.data.attributes['Col'].data
-        at.foreach_get('color', c)
-        c = c.reshape(-1, 4)
-        k = P.shape[0] * P.shape[1]
-        c[:k, :3] = c[:k, :3] * 0.72 + lin('#e9ae98') * 0.28
-        at.foreach_set('color', c.ravel())
-    a = math.radians(-34)
-    obs = [ob] + ([salt(P)] if raw else [])
-    group('h', obs, loc=(-0.62 * math.cos(a), -0.62 * math.sin(a), -0.12), rot=(0, 0, a))
-    hook(1.5, [(-0.2, -0.05, 0.75), (0.2, -0.12, 0.73)], 1.2, 0.022)
-    return 2.0, 0.2, -5
+# ---------- Корейка на кости ----------
+# Край поперёк куска: шкурка впереди (-y), рёбра сзади, внизу мясо сходит на нет
+CHOP = np.array([(0.02, .80), (-.20, .77), (-.36, .62), (-.43, .38), (-.42, .10), (-.36, -.18), (-.28, -.42), (-.19, -.60), (-.07, -.66), (.05, -.58),
+                 (.11, -.38), (.17, -.14), (.27, .08), (.38, .28), (.41, .50), (.33, .68), (.19, .78)])
+RIBS = [0.17, 0.47, 0.77, 1.07]
+RACK_TIES = [0.32, 0.62, 0.92]
+# Ребро: идёт по задней стороне и выходит вниз
+RIB_PATH = [(.24, .30), (.20, .05), (.10, -.25), (.01, -.55), (-.09, -.77), (-.24, -.96)]
+STAGES = {
+    'raw': dict(skin=[(0, '#d58f7a'), (0.35, '#ecbda5'), (0.65, '#f6d9c3'), (1, '#fdeedd')], meat=[(0, '#a5303a'), (0.45, '#cb5a58'), (1, '#e99a90')],
+                fat=[(0, '#eac6ac'), (0.5, '#f6e0cd'), (1, '#fdf1e4')], lean='#c4584f', dark='#b56a58', rind='#e8b9a0', bone=[(0, '#cf9a86'), (0.5, '#ecd0ba'), (1, '#f8e8d8')]),
+    'gold': dict(skin=[(0, '#94501f'), (0.35, '#c67c35'), (0.65, '#e0a254'), (1, '#f2c988')], meat=[(0, '#a63a34'), (0.45, '#cb675a'), (1, '#e9a390')],
+                 fat=[(0, '#e6bd92'), (0.5, '#f3d8b2'), (1, '#fbebd0')], lean='#a8492c', dark='#8a4519', rind='#b8702c', bone=[(0, '#b77f4e'), (0.5, '#dcb684'), (1, '#f0d8ac')]),
+    'smoked': dict(skin=[(0, '#4f1a08'), (0.3, '#8a360e'), (0.55, '#b5591a'), (0.8, '#d6892e'), (1, '#efb75e')], meat=[(0, '#9a3528'), (0.45, '#c56553'), (1, '#e79f88')],
+                   fat=[(0, '#e2b07a'), (0.5, '#f1cf9f'), (1, '#fae4c0')], lean='#74260f', dark='#3f1407', rind='#7a3410', bone=[(0, '#9a5c2c'), (0.5, '#cc9656'), (1, '#e9c68c')]),
+}
 
 
-def h_korejka():
-    return korejka_hang(False)
+def chop_shape():
+    """Радиус края от угла по точкам CHOP"""
+    ring_ = np.vstack([CHOP, CHOP[:1]])
+    q = spline(np.vstack([CHOP[-2:], ring_, CHOP[1:3]]), 40)[80:-80]
+    ang = np.arctan2(q[:, 1], q[:, 0])
+    o = np.argsort(ang)
+    ang, rad = ang[o], np.hypot(q[:, 0], q[:, 1])[o]
+    ang = np.concatenate([ang - TAU, ang, ang + TAU])
+    rad = np.concatenate([rad] * 3)
+    return lambda t: np.interp((np.asarray(t) + math.pi) % TAU - math.pi, ang, rad)
 
 
-def h_korejka_raw():
-    return korejka_hang(True)
+def to_path(y, z, path):
+    """Расстояние до ломаной и место вдоль неё"""
+    best, at = np.full(y.shape, 9.0), np.zeros(y.shape)
+    pts = np.array(path, dtype=float)
+    for k in range(len(pts) - 1):
+        a, d = pts[k], pts[k + 1] - pts[k]
+        t = np.clip(((y - a[0]) * d[0] + (z - a[1]) * d[1]) / (d @ d), 0, 1)
+        dist = np.hypot(y - a[0] - t * d[0], z - a[1] - t * d[1])
+        at = np.where(dist < best, k + t, at)
+        best = np.minimum(best, dist)
+    return best, at
+
+
+def chop_section(stage, bone=True):
+    """Срез корейки: круглая мышца, сало под шкуркой, ребро сзади"""
+    S = STAGES[stage]
+
+    def f(y, z, R, seed=0):
+        q, c, par, h, grain = flesh(y, z, seed, S['meat'], 0.95, 1.6)
+        rr = np.hypot(y, z) / np.maximum(R, 1e-6)
+        depth = (1 - rr) * R
+        w = (fbm(q, 3.0, 3, seed + 5) - 0.5)
+        fine = (fbm(q, 16, 2, seed + 6) - 0.5)
+        h = h * 0.22
+        par[..., 0] -= 0.08
+        par[..., 2] += 0.18
+        # Главная мышца — овал; вокруг неё светлая плёнка
+        eye = np.hypot((y + 0.01) / 0.285, (z - 0.36) / 0.30) + w * 0.22
+        halo = np.exp(-((eye - 1.06) / 0.055) ** 2)
+        # Сало спереди: толще вверху, к низу слоями
+        front = step(0.10, -0.12, y - 0.25 * (z - 0.4))
+        cap = (0.115 + 0.05 * step(0.2, 0.75, z) + w * 0.07)
+        fat = front * (1 - step(cap - 0.012, cap + 0.012, depth + fine * 0.02)) * step(0.93, 1.02, eye)
+        low = step(-0.02, -0.2, z)
+        layer = np.exp(-((depth - 0.175 - w * 0.12) / (0.022 + 0.012 * w)) ** 2) * low * front
+        inter = step(1.0, 1.1, eye) * step(0.52, 0.66, fbm(q, 4.2, 3, seed + 12)) * 0.85
+        marble = (1 - step(0.006, 0.02, np.abs(fbm(q, 4.0, 3, seed + 20) - 0.5) + np.abs(fine) * 0.03)) * step(0.45, 0.62, fbm(q, 2.6, 2, seed + 23)) * 0.55
+        m = np.clip(np.maximum.reduce([fat, halo * 0.8, layer, inter, marble]), 0, 1)
+        c = mix(c, ramp(fbm(q, 8, 3, seed + 7), S['fat']), m)
+        par = par.copy()
+        par[..., 1] += 0.25 * m
+        # Внутри мышцы — розовее к центру
+        c = mix(c, c * np.array([1.06, 0.93, 0.93]), (1 - step(0.2, 0.9, eye)) * 0.6)
+        if bone:
+            d, at = to_path(y, z, RIB_PATH[:4])
+            wide = 0.052 + 0.02 * step(0.6, 0.0, at) + fine * 0.012
+            c = mix(c, lin('#8f3a30'), (1 - step(wide * 1.0, wide * 1.5, d)) * 0.7)
+            b = 1 - step(wide * 0.88, wide * 1.04, d)
+            c = mix(c, ramp(fbm(q, 45, 2, seed) * 0.6 + 0.4, [(0, '#c99f74'), (1, '#f4e3c4')]), b)
+            pith = 1 - step(wide * 0.25, wide * 0.72, d + (fbm(q, 60, 2, 4) - 0.5) * 0.03)
+            c = mix(c, ramp(fbm(q, 70, 2, 9), [(0, '#8d4634'), (1, '#d49a7c')]), pith * 0.8)
+            par[..., 0] = par[..., 0] * (1 - b) + 0.55 * b
+            par[..., 2] *= 1 - 0.7 * b
+            h = h * (1 - b) + b * 0.006
+        c = mix(c, lin(S['rind']), step(0.032, 0.014, depth + fine * 0.01))
+        if stage != 'raw':
+            c = mix(c, lin('#b0452a'), step(0.17, 0.02, depth) * 0.5 * (1 - m))
+            c = mix(c, lin('#d9893c'), step(0.09, 0.02, depth) * 0.45 * m)
+        return c, par, h
+    return f
+
+
+def rack_skin(stage, seed=6):
+    """Шкурка: ровный тон, поры, потёки жира, тень у перевязки и книзу"""
+    S = STAGES[stage]
+
+    def f(X, P, L, pinch):
+        y, z = P[..., 1], P[..., 2]
+        big = fbm(P, 1.5, 3, seed)
+        mid = fbm(P, 6, 4, seed + 1)
+        fine = fbm(P, 26, 3, seed + 3)
+        drip = fbm(P * [7, 7, 1.1], 1.3, 4, seed + 9)
+        ribs = np.max([np.exp(-((X - k) / 0.07) ** 2) for k in RIBS], axis=0) * step(0.25, -0.3, z)
+        end = np.exp(-(X / 0.12) ** 2) + 0.6 * np.exp(-((L - X) / 0.05) ** 2)
+        t = 0.60 + (big - 0.5) * 0.75 + (mid - 0.5) * 0.5 + (fine - 0.5) * 0.28 + (drip - 0.5) * 0.55 + ribs * 0.12 - end * 0.22 - pinch * 0.32 - 0.16 * step(0.45, 0.85, z)
+        c = ramp(t, S['skin'])
+        # Там, где сала мало, просвечивает мясо
+        lean = np.clip(step(0.46, 0.62, fbm(P * [1, 1, 0.55], 3.4, 3, seed + 15)) * step(0.0, -0.35, z) + step(0.02, 0.2, y) * 0.9, 0, 1)
+        c = mix(c, ramp(t, [(0, S['dark']), (1, S['lean'])]), lean * (0.62 if stage != 'smoked' else 0.45))
+        pores = step(0.64, 0.76, fbm(P, 52, 2, seed + 5))
+        c = mix(c, lin(S['dark']), pores * 0.28)
+        wet = step(0.38, 0.62, fbm(P * [1, 1, 0.4], 6, 3, seed + 8))
+        if stage == 'raw':
+            par = np.stack([0.5 - 0.14 * wet, np.full_like(t, 0.45), 0.15 + 0.3 * wet], -1)
+        else:
+            par = np.stack([0.44 - 0.16 * wet, np.full_like(t, 0.24), 0.25 + 0.6 * wet], -1)
+        return c, par
+    return f
+
+
+def rack_bump(X, P):
+    """Рёбра чуть проступают снизу"""
+    ribs = np.max([np.exp(-((X - k) / 0.075) ** 2) for k in RIBS], axis=0)
+    return ribs * step(0.15, -0.35, P[..., 2]) * 0.028 - 0.012 * step(0.15, -0.35, P[..., 2])
+
+
+def rib(x, stage, seed):
+    """Косточка: выходит из мяса, снизу спилена"""
+    S = STAGES[stage]
+    rng = np.random.default_rng(seed)
+    path = spline([(x + 0.012 * math.sin(k + seed), a, b) for k, (a, b) in enumerate(RIB_PATH[2:])], 90)
+    path[:, 2] += rng.uniform(-0.05, 0.07) * np.linspace(0, 1, len(path)) ** 2
+    n, m = len(path), 160
+    u, v = frames(path)
+    # u — вдоль куска, v — в глубину
+    if abs(u[0][0]) < abs(v[0][0]):
+        u, v = v, -u
+    T = np.linspace(0, TAU, m, endpoint=False)
+    k = np.linspace(0, 1, n)[:, None]
+    wide = (0.068 - 0.016 * k + 0.004 * step(0.85, 1.0, k)) * rng.uniform(0.92, 1.08)
+    cs, sn = np.cos(T)[None], np.sin(T)[None]
+    P = path[:, None] + (wide * cs)[..., None] * u[:, None] + (wide * 0.68 * sn)[..., None] * v[:, None]
+    P = P + normals(P) * ((fbm(P, 9, 3, seed) - 0.5) * 0.022 + (fbm(P, 40, 2, seed) - 0.5) * 0.005)[..., None]
+    t = 0.55 + (fbm(P * [1, 1, 0.3], 14, 4, seed) - 0.5) * 1.1
+    c = ramp(t, S['bone'])
+    # Остатки мяса у основания
+    meat = step(0.62, 0.36, k + (fbm(P, 12, 3, seed + 2) - 0.5) * 0.5)
+    c = mix(c, ramp(t, [(0, S['dark']), (1, S['lean'])]), meat * 0.85)
+    if stage != 'raw':
+        c = mix(c, lin(S['dark']), step(0.88, 1.0, k + (fbm(P, 10, 2, seed + 4) - 0.5) * 0.1) * 0.4)
+    par = np.stack([np.full(t.shape, 0.42), np.full(t.shape, 0.3), 0.25 + 0.3 * meat], -1)
+    kk = np.linspace(1, 0, 40)[1:, None, None]
+    F = path[-1] + (P[-1] - path[-1])[None] * kk
+    F[..., 2] += (0.012 * (fbm(F, 30, 2, seed) - 0.5) - 0.01 * step(0.8, 1, kk[..., 0]) * -1)
+    fc = mix(ramp(fbm(F, 40, 2, seed), S['bone'][1:] if len(S['bone']) > 2 else S['bone']), lin('#8d4634'), step(0.72, 0.4, kk[..., 0]) * 0.8)
+    V = np.concatenate([P, F])
+    C = np.concatenate([c, np.broadcast_to(fc, F.shape)])
+    Q = np.concatenate([par, np.broadcast_to([0.55, 0.3, 0.1], F.shape)])
+    return mesh('rib', V, grid_faces(len(V), m), C.reshape(-1, 3), Q.reshape(-1, 3))
+
+
+def rack(stage, L=1.24):
+    """Кусок с рёбрами и перевязкой. Возвращает объекты и сетку края"""
+    ob, P, x = loaf('rack', L, 1.0, chop_section(stage), seed=6, shape=chop_shape(), ties=RACK_TIES, tie=0.05, back=0.13, rough=0.42, m=1200, bump=rack_bump, skin=rack_skin(stage), front=420)
+    obs = [ob] + [rib(k, stage, 11 + i) for i, k in enumerate(RIBS)] + [ring(P, x, t, 0.017, i) for i, t in enumerate(RACK_TIES)]
+    return obs, P, x
+
+
+def korejka_hang(stage, only_salt=False):
+    a = math.radians(-36)
+    obs, P, x = rack('raw' if only_salt else stage)
+    if only_salt:
+        # Сам кусок вырезает из кадра соль, которая за ним
+        for o in obs:
+            o.is_holdout = True
+            for ch in o.children:
+                ch.is_holdout = True
+        obs = obs + [salt(P)]
+    group('h', obs, loc=(-0.60 * math.cos(a) - 0.02, -0.60 * math.sin(a), 0.02), rot=(0, 0, a))
+    if not only_salt:
+        hook(1.6, [(-0.27, 0.02, 0.80), (0.25, -0.08, 0.80)], 1.24, 0.02)
+    return 1.98, 0.17, -5
 
 
 def h_twine():
@@ -762,8 +903,10 @@ HANGING = {
     'forel': (h_forel, 578, 1836),
     'rulka': (h_rulka, 792, 1440),
     'kolbaski': (h_kolbaski, 561, 1360),
-    'korejka': (h_korejka, 992, 1216),
-    'korejka-raw': (h_korejka_raw, 992, 1216),
+    'korejka': (lambda: korejka_hang('smoked'), 992, 1216),
+    'korejka-gold': (lambda: korejka_hang('gold'), 992, 1216),
+    'korejka-raw': (lambda: korejka_hang('raw'), 992, 1216),
+    'korejka-salt': (lambda: korejka_hang('raw', True), 992, 1216),
     # 20 витков, чтобы полоса повторялась без шва
     'twine': (h_twine, 30, 616),
 }
@@ -791,6 +934,9 @@ def shot(name, w=1200, h=900, samples=256):
     studio()
     if name == 'forel':
         camera((0.33, -4.3, 5.9), (0.26, 0.1, 0.1), lens=77, focus=(0.3, 0, 0.2), fstop=5.6)
+        return sc
+    if name == 'korejka':
+        camera((0.6, -6.2, 4.0), (0.26, 0.02, 0.27), lens=84, focus=(0.35, -0.2, 0.4), fstop=5.0)
         return sc
     camera((0.75, -6.4, 3.7), (0.42, 0.0, 0.34), lens=70, focus=(0.35, -0.2, 0.5), fstop=4.0)
     return sc
