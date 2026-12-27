@@ -58,12 +58,14 @@ const rest = computed(() => ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-1'][
         {{ t.title }}
       </button>
     </div>
-    <div v-if="wide" class="grid grid-cols-2 gap-5 lg:grid-cols-3">
-      <ProductCard v-for="p in shown" :key="p.id" v-reveal :product="p" />
-      <MoreCard v-reveal :class="[odd ? '' : 'max-lg:col-span-2', rest]" />
-    </div>
-    <!-- Новый раздел — новая карусель: она начинается с первой карточки -->
-    <div v-else v-reveal class="-mx-4"><ProductCarousel :key="category ?? 'all'" :products="shown" /></div>
+    <Transition name="swap" mode="out-in">
+      <div v-if="wide" :key="`grid-${category}`" class="grid grid-cols-2 gap-5 lg:grid-cols-3">
+        <ProductCard v-for="p in shown" :key="p.id" v-reveal :product="p" />
+        <MoreCard v-reveal :class="[odd ? '' : 'max-lg:col-span-2', rest]" />
+      </div>
+      <!-- Новый раздел — новая карусель: она начинается с первой карточки -->
+      <div v-else :key="`carousel-${category}`" v-reveal class="-mx-4"><ProductCarousel :products="shown" /></div>
+    </Transition>
   </section>
 </template>
 
