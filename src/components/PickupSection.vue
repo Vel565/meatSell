@@ -11,8 +11,8 @@ const cart = useCartStore()
 const now = useNow({ interval: 60_000 })
 const days = computed(() => nextSaleDays(now.value).map((d) => ({ key: dateKey(d), text: formatDay(d), today: dateKey(d) === dateKey(now.value) })))
 
-/** Пока точного адреса нет, честно говорим, когда его узнают */
-const place = contacts.address ? `${contacts.city}, ${contacts.address}` : `${contacts.city}. Точный адрес пришлём в ответ на заказ`
+/** Пока точного адреса нет, говорим, где его узнают */
+const place = contacts.address ? `${contacts.city}, ${contacts.address}` : `${contacts.city}. Точный адрес пришлём в WhatsApp`
 
 const ways = [
   { icon: ShoppingBag, title: 'Самовывоз', text: 'Приезжайте в день продажи, заказ будет собран.' },
@@ -49,7 +49,7 @@ const ways = [
 
       <div v-reveal class="self-start rounded-3xl bg-salt p-6 sm:p-9">
         <h3 class="text-2xl font-bold">Ближайшие дни продажи</h3>
-        <p v-if="contacts.hours" class="mt-1 text-lg text-ink-soft">{{ contacts.hours }}</p>
+        <p v-if="contacts.hours" class="mt-1 text-lg text-ink-soft">Выдаём {{ contacts.hours }}</p>
         <ul class="my-6 divide-y divide-smoke-light">
           <li v-for="d in days" :key="d.key" class="flex items-baseline justify-between gap-4 py-3.5 text-lg first-letter:uppercase">
             <span class="font-semibold first-letter:uppercase">{{ d.text }}</span>

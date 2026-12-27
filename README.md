@@ -19,8 +19,12 @@ yarn photos <папка>  # сжать фото в public/photos: WebP до 800�
 
 - `src/data/contacts.ts`: телефон, WhatsApp, Telegram, адрес, часы. Пустые поля сайт не показывает. Пока нет ни WhatsApp, ни Telegram, заказ можно только скопировать.
 - `src/data/products.ts`: цены за кг (`price`), описания, валюта (`currency`), шаг заказа (`stepOf`). Поштучному товару поставьте `unit: 'шт'`, тогда цена считается за штуку. Если цена `null`, на карточке стоит «Цену подскажем», а сумма заказа показана как «от …».
-- `src/data/schedule.ts`: выходные (`daysOff`, сейчас 1 января) и час, до которого принимаете заказы на сегодня (`LAST_ORDER_HOUR`, сейчас 18).
-- `SITE_URL`: адрес сайта при сборке, например `SITE_URL=https://example.com yarn build`. Без него в мессенджерах ссылка будет без картинки.
+- `src/data/schedule.ts`: выходные (`daysOff`, сейчас 1 января) и час, до которого принимаете заказы на сегодня (`LAST_ORDER_HOUR`, сейчас 19).
+- `SITE_URL`: адрес сайта при сборке, например `SITE_URL=https://example.com yarn build`. Без него в мессенджерах ссылка будет без картинки. На GitHub Pages задаётся сам.
+
+## Публикация
+
+Каждый push в `main` собирает сайт и выкладывает его на https://vel565.github.io/meatSell/ (`.github/workflows/deploy.yml`). Ход сборки виден во вкладке Actions. В настройках репозитория должно стоять Settings → Pages → Source: GitHub Actions.
 
 ## Наличие на неделю
 
