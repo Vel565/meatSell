@@ -21,7 +21,7 @@ const picked = computed(() => cart.kgOf(props.product.id) > 0)
       <ProductBadge :product="product" class="absolute inset-x-4 top-4" />
     </div>
     <div class="relative">
-      <h3 class="font-display text-[1.45rem] leading-[1.12] text-balance">{{ product.name }}</h3>
+      <h3 class="font-display text-[1.65rem] leading-[1.08] text-balance">{{ product.name }}</h3>
       <p class="mt-2 leading-snug text-smoke-light">{{ product.text }}</p>
       <p v-if="product.price !== null" class="mt-2 text-lg font-bold">{{ formatPrice(product.price) }} <span class="text-base font-medium text-smoke-light">{{ product.unit ? 'за штуку' : 'за кг' }}</span></p>
       <p v-else class="mt-2 text-lg font-medium text-smoke-light">Цену подскажем</p>

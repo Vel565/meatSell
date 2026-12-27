@@ -15,8 +15,8 @@
     "og": "node scripts/og.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/golos-text": "^5.2.0",
-    "@fontsource/dela-gothic-one": "^5.2.0",
+    "@fontsource-variable/commissioner": "^6.0.1",
+    "@fontsource/vollkorn": "^6.0.1",
     "@vueuse/core": "^13.9.0",
     "lucide-vue-next": "^0.403.0",
     "pinia": "^2.3.1",

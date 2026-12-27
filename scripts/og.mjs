@@ -13,10 +13,10 @@ const hanging = [
   { name: 'kolbasa', width: 250, left: 905, top: 0 },
   { name: 'rulet', width: 235, left: 655, top: 0 }
 ]
-/** Тот же шрифт, что на сайте, но в TTF: WOFF из node_modules sharp не читает */
+/** Тот же шрифт, что на сайте, но в TTF: WOFF2 из node_modules sharp не читает */
 const font = {
-  font: 'Dela Gothic One',
-  fontfile: path('scripts/fonts/dela-gothic-one-cyrillic.ttf')
+  font: 'Vollkorn',
+  fontfile: path('scripts/fonts/vollkorn-900-cyrillic.ttf')
 }
 const label = (text, size, color) =>
   sharp({ text: { text: `<span foreground="${color}">${text}</span>`, ...font, font: `${font.font} ${size}`, dpi: 72, rgba: true, spacing: -20 } })

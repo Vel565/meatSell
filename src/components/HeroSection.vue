@@ -79,7 +79,7 @@ const place = (i: Hanging) => ({
           <span class="size-2.5 shrink-0 rounded-full" :class="status.selling ? 'bg-alder' : 'bg-smoke-deep'" />
           {{ status.text }}
         </p>
-        <h1 class="font-display text-[clamp(1.95rem,8.2vw,3.5rem)] leading-[1.04] text-balance lg:text-[clamp(2.6rem,4.1vw,3.6rem)]">
+        <h1 class="font-display text-[clamp(2.2rem,9.6vw,4rem)] leading-none text-balance lg:text-[clamp(3rem,4.9vw,4.4rem)]">
           Копчёное мясо и рыба на ольховой щепе
         </h1>
         <p class="mt-4 max-w-[34ch] text-lg leading-snug lg:text-xl">

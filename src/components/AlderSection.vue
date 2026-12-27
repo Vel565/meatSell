@@ -35,7 +35,7 @@ const facts = [
       </svg>
     </div>
     <div class="wrap py-16 lg:py-24">
-      <h2 v-reveal class="max-w-[15ch] font-display text-[clamp(2.1rem,6.4vw,5rem)] leading-[1.03] text-balance">Вкус даёт дым, а не добавки</h2>
+      <h2 v-reveal class="max-w-[15ch] font-display text-[clamp(2.4rem,7vw,5.6rem)] leading-none text-balance">Вкус даёт дым, а не добавки</h2>
       <dl class="mt-10 grid gap-8 sm:grid-cols-3 lg:mt-14 lg:gap-12">
         <div v-for="f in facts" :key="f.title" v-reveal>
           <dt class="text-xl leading-tight font-bold">{{ f.title }}</dt>

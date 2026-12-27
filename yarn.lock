@@ -211,15 +211,15 @@
   resolved "https://registry.yarnpkg.com/@eslint/js/-/js-8.57.1.tgz#de633db3ec2ef6a3c89e2f19038063e8a122e2c2"
   integrity sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==
 
-"@fontsource-variable/golos-text@^5.2.0":
-  version "5.3.1"
-  resolved "https://registry.yarnpkg.com/@fontsource-variable/golos-text/-/golos-text-5.3.1.tgz#241d8309b747355ab0e85ab66ff01041f806196e"
-  integrity sha512-ECpitUEGUqJyKxKO3J3ZAMLcJ4oQmhDBamWTQ4bXgjiuKDJ8+8QsX97CdvDa8SoTGYMAz6YxSRweCnoh8xfgrA==
+"@fontsource-variable/commissioner@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/commissioner/-/commissioner-6.0.1.tgz#56cca367f72227f2ffe0c8fc17897b902f931366"
+  integrity sha512-LYe7UY1g1UJ/oi25oN+fHmvcLeM/18v8rqrYVHDxOXDz0q0oey0WXW5F2WU+wGWNxFse4/y+yUIx3fXtb6OrTw==
 
-"@fontsource/dela-gothic-one@^5.2.0":
-  version "5.3.1"
-  resolved "https://registry.yarnpkg.com/@fontsource/dela-gothic-one/-/dela-gothic-one-5.3.1.tgz#ae11fdf8e5367bb153dbbdf5c5f2a6040c55f056"
-  integrity sha512-jJ64Gbz6Ta946h746y+zgSHZob1IShyQXSMaggWLtWVtFO2A7sffWSgDrPOID/+fhjO/erLjcxNM+4OW1sfeMQ==
+"@fontsource/vollkorn@^6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@fontsource/vollkorn/-/vollkorn-6.0.1.tgz#b701460616f5e0ca160ab1691591296eaa29269c"
+  integrity sha512-6oxvT0tZA/aJkbd8MLyOepzhkfoitaszBr9TBb6SQRbpSHip53k4EddJMEq77hP6tTh8AdF09TCiBuoPonWfrw==
 
 "@humanwhocodes/config-array@^0.13.0":
   version "0.13.0"

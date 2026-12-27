@@ -29,7 +29,7 @@ const ways = [
           <li v-for="w in ways" :key="w.title" v-reveal class="flex gap-5">
             <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink text-white"><component :is="w.icon" class="size-7" aria-hidden="true" /></span>
             <div>
-              <h3 class="text-2xl font-bold">{{ w.title }}</h3>
+              <h3 class="font-display text-[1.65rem] leading-tight">{{ w.title }}</h3>
               <p class="mt-1 max-w-[44ch] text-lg leading-snug">{{ w.text }}</p>
             </div>
           </li>
@@ -48,7 +48,7 @@ const ways = [
       </div>
 
       <div v-reveal class="self-start rounded-3xl bg-salt p-6 sm:p-9">
-        <h3 class="text-2xl font-bold">Ближайшие дни продажи</h3>
+        <h3 class="font-display text-[1.65rem] leading-tight">Ближайшие дни продажи</h3>
         <p v-if="contacts.hours" class="mt-1 text-lg text-ink-soft">Выдаём {{ contacts.hours }}</p>
         <ul class="my-6 divide-y divide-smoke-light">
           <li v-for="d in days" :key="d.key" class="flex items-baseline justify-between gap-4 py-3.5 text-lg first-letter:uppercase">
