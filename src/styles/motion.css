@@ -6,11 +6,11 @@
 }
 [data-reveal='in'] {
   /* Мягкий старт обязателен: с быстрым началом блок виден уже через 0,2 с и кажется, что он выскочил */
-  --reveal: 1.4s cubic-bezier(0.4, 0, 0.25, 1) var(--reveal-delay, 0ms) both;
+  --reveal: 1.05s cubic-bezier(0.4, 0, 0.25, 1) var(--reveal-delay, 0ms) both;
   animation: reveal-up var(--reveal);
 }
 [data-reveal='in'][data-reveal-fade] {
-  animation: fade-in 2s ease-in-out both;
+  animation: fade-in 1.5s ease-in-out both;
 }
 @keyframes reveal-up {
   from {
@@ -29,7 +29,7 @@
   opacity: 0;
 }
 [data-load='in'] {
-  animation: soft-load 1.1s ease-in-out both;
+  animation: soft-load 0.85s ease-in-out both;
 }
 [data-reveal='in'] .photo {
   animation: photo-settle var(--reveal);
@@ -37,7 +37,7 @@
 [data-reveal='in'] .photo[data-load='in'] {
   animation:
     photo-settle var(--reveal),
-    soft-load 1.1s ease-in-out both;
+    soft-load 0.85s ease-in-out both;
 }
 @keyframes soft-load {
   from {

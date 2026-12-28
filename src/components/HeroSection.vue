@@ -70,8 +70,9 @@ const place = (i: Hanging) => ({
           </div>
         </div>
       </div>
-      <SmokeCanvas class="z-10" :density="0.8" />
     </div>
+    <!-- Дым вне сцены: её ширина ограничена, и на широком экране были бы видны края холста -->
+    <SmokeCanvas class="z-10" :density="0.8" />
 
     <div class="wrap relative z-30 pb-10 lg:pb-16">
       <div class="lg:max-w-[33rem]">
